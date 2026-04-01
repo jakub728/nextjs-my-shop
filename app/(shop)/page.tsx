@@ -1,5 +1,5 @@
-import HomeSlider from "@/components/home-slider";
-import HomeGrid from "@/components/home-grid";
+import HomeSlider from "./components/home-slider";
+import HomeGrid from "./components/home-grid";
 
 export default function Home() {
   return (

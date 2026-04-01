@@ -1,4 +1,4 @@
-import TiltCard from "@/components/home-tilt-card";
+import TiltCard from "../components/home-tilt-card";
 
 export default function HomeGrid() {
   const cardStyle =
