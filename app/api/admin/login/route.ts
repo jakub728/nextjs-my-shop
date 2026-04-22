@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 7200, 
+      maxAge: 7200,
       path: "/",
     });
 
@@ -29,4 +29,15 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ message: "Błędne dane" }, { status: 401 });
+}
+
+export async function GET() {
+  const response = NextResponse.json({ success: true });
+
+  response.cookies.delete({
+    name: "admin_token",
+    path: "/",
+  });
+
+  return response;
 }

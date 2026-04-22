@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: "Link weryfikacyjny jest nieprawidłowy lub wygasł" }, { status: 400 });
         }
 
-        return NextResponse.redirect(new URL("/login?verified=true", request.url));
+        return NextResponse.redirect(new URL("/user/login?verified=true", request.url));
     } catch (error) {
         return NextResponse.json({ error: "Wystąpił błąd podczas weryfikacji konta" }, { status: 500 });
     }

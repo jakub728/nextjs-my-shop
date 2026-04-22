@@ -1,5 +1,4 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import dbConnect from "../dbConnect";
 import Product from "../models/productSchema";
 
@@ -22,4 +21,17 @@ export async function createProduct(formData: FormData) {
   } catch (error) {
     return { success: false, error: "Błąd podczas dodawania produktu" };
   }
+}
+
+//POBRANIE PRODUKTU PO ID
+export async function getProductById(id: string) {
+  await dbConnect();
+
+  const product = await Product.findById(id);
+
+  if (!product) {
+    return { error: "Produkt nie został znaleziony" };
+  }
+
+  return { success: true, product };
 }

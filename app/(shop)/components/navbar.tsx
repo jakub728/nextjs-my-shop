@@ -46,11 +46,11 @@ export default async function Navbar() {
               </>
             ) : (
               <Link
-                href="/login"
-                className="flex items-center gap-2 rounded-full bg-black px-5 py-2 text-sm font-medium text-white transition-all hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+                href="/user/login"
+                className="flex items-center gap-2 rounded-md bg-black px-5 py-2 text-sm font-medium text-white transition-all hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
               >
+                Zaloguj
                 <LogIn size={18} />
-                Zaloguj się
               </Link>
             )}
           </div>

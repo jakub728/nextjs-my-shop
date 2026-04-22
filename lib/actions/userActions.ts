@@ -108,3 +108,94 @@ export async function updateUser(formData: any) {
     return { error: "Wystąpił błąd podczas zapisu danych." };
   }
 }
+
+//RESET HASŁA
+export async function resetPassword(prevState: any, formData: FormData) {
+  const email = formData.get("email") as string;
+  const confirmEmail = formData.get("confirmEmail") as string;
+
+  if (email !== confirmEmail) {
+    return { error: "Adresy email muszą być takie same" };
+  }
+
+  try {
+    await dbConnect();
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return {
+        success:
+          "Jeśli e-mail istnieje w naszej bazie, wysłaliśmy link do resetowania hasła",
+      };
+    }
+
+    if (!user.isVerified) {
+      return { error: "Proszę najpierw zweryfikować e-mail" };
+    }
+
+    const resetToken = uuid();
+    user.resetToken = resetToken;
+    user.resetExpireAt = new Date(Date.now() + 3600000);
+    await user.save();
+
+    const resetLink = `${process.env.NEXT_PUBLIC_APP_URL}/user/reset-password?token=${resetToken}`;
+
+    await resend.emails.send({
+      from: "onboarding@resend.dev",
+      to: email,
+      subject: "Resetuj swoje hasło",
+      html: `
+        <div style="text-align: center; font-family: sans-serif;">
+          <h2>Resetowanie hasła</h2>
+          <p>Kliknij w poniższy przycisk, aby ustawić nowe hasło. Link jest ważny przez 1 godzinę.</p>
+          <a href="${resetLink}" 
+             style="background-color: #22c55e; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 10px;">
+             Zresetuj hasło
+          </a>
+          <p style="margin-top: 20px; font-size: 12px; color: #666;">
+            Jeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość.
+          </p>
+        </div>
+      `,
+    });
+
+    return { success: "Link do resetowania hasła został wysłany" };
+  } catch (error) {
+    console.error("Reset Password Error:", error);
+    return { error: "Wystąpił błąd serwera. Spróbuj ponownie później." };
+  }
+}
+
+//UPDATE HASŁA
+export async function updatePassword(prevState: any, formData: any) {
+  const token = formData.get("token") as string;
+  const newPassword = formData.get("newPassword") as string;
+  const confirmPassword = formData.get("confirmPassword") as string;
+
+  if (newPassword !== confirmPassword) {
+    return { error: "Hasła nie są zgodne" };
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+  try {
+    await dbConnect();
+    const user = await User.findOne({
+      resetToken: token,
+      resetExpireAt: { $gt: new Date() },
+    });
+
+    if (!user) {
+      return { error: "Nieprawidłowy lub wygasły token" };
+    }
+    user.password = hashedPassword;
+    user.resetToken = undefined;
+    user.resetExpireAt = undefined;
+    await user.save();
+
+    revalidatePath("/user/login");
+    return { success: "Hasło zostało zaktualizowane!" };
+  } catch (error) {
+    return { error: "Wystąpił błąd podczas aktualizacji hasła." };
+  }
+}

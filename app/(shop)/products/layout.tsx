@@ -1,6 +1,4 @@
-import React from 'react'
-import ProductsFilter from './_components/filter';
-import ProductSort from './_components/sort';
+import React from "react";
 
 export default function layout({
   children,
@@ -8,13 +6,8 @@ export default function layout({
   children: React.ReactNode;
 }>) {
   return (
-      <section className="relative container max-w-[1400px] mx-auto h-full bg-background text-foreground">
-      <ProductsFilter />
-      <ProductSort />
-        {children}
-      </section>
-
+    <section className="relative container max-w-[1400px] mx-auto h-full bg-background text-foreground">
+      {children}
+    </section>
   );
 }
-
-

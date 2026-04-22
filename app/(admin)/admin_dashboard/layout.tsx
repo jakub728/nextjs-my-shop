@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./global.css";
 import AdminNavbar from "../components/navbar";
 import { cookies } from "next/headers";
+import { jwtVerify } from "jose";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,20 +22,32 @@ export const metadata: Metadata = {
 
 export default async function AdminLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   const cookieStore = await cookies();
   const token = cookieStore.get("admin_token")?.value;
-  const showNavbar = token && !children?.toString().includes("login");
+
+  let isValid = false;
+
+  if (token) {
+    try {
+      const secret = new TextEncoder().encode(process.env.JWT_SECRET);
+      await jwtVerify(token, secret);
+      isValid = true;
+    } catch (error) {
+      isValid = false;
+    }
+  }
+
   return (
     <html
-      lang="en"
+      lang="pl"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="container max-w-full mx-auto h-full">
-        {token && <AdminNavbar />}
-        {children}
+        {isValid && <AdminNavbar />}
+        <main>{children}</main>
       </body>
     </html>
   );

@@ -1,5 +1,7 @@
-import { addProduct } from "../actions";
-import ImageUpload from "../../../components/imageUpload";
+import { addProduct } from "../productActions";
+import ImageUpload from "../components/imageUpload";
+import Link from "next/link";
+import { Categories } from "@/types/type";
 
 export default function Add() {
   return (
@@ -19,10 +21,29 @@ export default function Add() {
         </div>
         <div className="mb-4">
           <label className="block text-gray-700 text-sm font-bold mb-2">
+            Kategoria
+          </label>
+          <select
+            id="categories"
+            name="category"
+            required
+            className="mt-2 shadow appearance-none border text-black rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          >
+            {Categories.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+        </div>
+        <ImageUpload />
+
+        <div className="mb-4">
+          <label className="block text-gray-700 text-sm font-bold mb-2">
             Opis
           </label>
           <textarea
-            className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+            className="shadow appearance-none border rounded w-full h-100 py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
             name="description"
             placeholder="Opis produktu"
           />
@@ -51,25 +72,20 @@ export default function Add() {
             placeholder="Stan magazynowy"
           />
         </div>
-        <div className="mb-4">
-          <label className="block text-gray-700 text-sm font-bold mb-2">
-            Kategoria
-          </label>
-          <input
-            className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-            name="category"
-            required
-            type="text"
-            placeholder="Kategoria"
-          />
+        <div className="flex items-center justify-between">
+          <Link
+            href="/admin_dashboard/products"
+            className="text-white bg-red-500 hover:bg-red-600 px-4 py-2 rounded"
+          >
+            Anuluj
+          </Link>
+          <button
+            type="submit"
+            className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          >
+            Dodaj Produkt
+          </button>
         </div>
-        <ImageUpload />
-        <button
-          type="submit"
-          className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
-        >
-          Dodaj Produkt
-        </button>
       </form>
     </div>
   );

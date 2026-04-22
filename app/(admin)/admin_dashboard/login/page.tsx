@@ -1,10 +1,14 @@
 "use client";
 import { useState } from "react";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { Eye, EyeClosed } from "lucide-react";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [eyeVisible, setEyeVisible] = useState(true);
+  const [passwordVisible, setPasswordVisible] = useState("password");
+
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -15,9 +19,8 @@ export default function LoginPage() {
     });
 
     if (res.ok) {
-      router.push("/admin_dashboard");
       router.refresh();
-      redirect("/admin_dashboard/orders");
+      window.location.href = "/admin_dashboard/orders";
     } else {
       alert("Nieprawidłowe dane logowania");
     }
@@ -29,19 +32,44 @@ export default function LoginPage() {
         onSubmit={handleLogin}
         className="p-8 border rounded-lg shadow-md space-y-4"
       >
-        <h1 className="text-xl font-bold">Admin Panel</h1>
+        <h1 className="text-xl font-bold text-center">Admin Panel</h1>
+
         <input
           type="text"
           placeholder="Login"
-          className="block w-full p-2 border"
+          className="block w-full p-2 border my-2 rounded"
           onChange={(e) => setUsername(e.target.value)}
         />
-        <input
-          type="password"
-          placeholder="Hasło"
-          className="block w-full p-2 border"
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <div className="relative">
+          <input
+            type={passwordVisible}
+            placeholder="Hasło"
+            className="block w-full p-2 border rounded"
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          {eyeVisible ? (
+            <Eye
+              className="absolute bottom-2 right-2"
+              onClick={() => {
+                setPasswordVisible(
+                  passwordVisible === "password" ? "text" : "password",
+                );
+                setEyeVisible(!eyeVisible);
+              }}
+            />
+          ) : (
+            <EyeClosed
+              className="absolute bottom-2 right-2"
+              onClick={() => {
+                setPasswordVisible(
+                  passwordVisible === "password" ? "text" : "password",
+                );
+                setEyeVisible(!eyeVisible);
+              }}
+            />
+          )}
+        </div>
+
         <button
           type="submit"
           className="w-full bg-blue-600 text-white p-2 rounded"

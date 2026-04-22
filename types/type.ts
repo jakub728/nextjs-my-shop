@@ -1,5 +1,3 @@
-import { ObjectId } from "mongoose";
-
 export interface ProductInterface {
   id?: string;
   name: string;
@@ -8,4 +6,30 @@ export interface ProductInterface {
   stock: number;
   category: string;
   imageUrl: string[];
+  comments?: CommentInterface[];
+  rating?: number;
 }
+
+export interface CommentInterface {
+  id?: string;
+  userId: string;
+  productId: string;
+  content: string;
+  rating: number;
+}
+
+export interface CartInterface {
+  items: {
+    item: ProductInterface;
+    quantity: number;
+  };
+  userId: string;
+}
+
+export const Categories = [
+  "Elektronika",
+  "Moda",
+  "Dom i Ogród",
+  "Sport",
+  "Kultura i Rozrywka",
+];

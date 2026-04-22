@@ -1,6 +1,6 @@
 import { Schema, model, models } from "mongoose";
 
-const adressSchema = new Schema(
+const addressSchema = new Schema(
   {
     street: { type: String },
     city: { type: String },
@@ -24,7 +24,20 @@ const userSchema = new Schema(
       default: Date.now,
       index: { expires: "24h" },
     },
-    adress: { type: adressSchema },
+    address: { type: addressSchema },
+    resetToken: { type: String, default: null },
+    resetTokenExpire: { type: Date, default: null },
+    orders: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Order",
+      },
+    ],
+    cart: {
+      type: Schema.Types.ObjectId,
+      ref: "Cart",
+      default: null,
+    },
   },
   { timestamps: true },
 );
